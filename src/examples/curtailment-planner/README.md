@@ -140,12 +140,14 @@ The `motive` column is optional:
 
 ### Import Response Format
 
+Response for the CSV above plus a third row, for `SITE003`, with the invalid motive `REE`:
+
 ```json
 {
   "errors": [
     {
-      "row": 2,
-      "site": "SITE002",
+      "row": 3,
+      "site": "SITE003",
       "errorCode": 11
     }
   ],
@@ -161,6 +163,18 @@ The `motive` column is optional:
       "power": 25.5,
       "timeLeft": 7200,
       "motive": 0
+    },
+    {
+      "row": 2,
+      "id": "another_schedule_id",
+      "site": "SITE002",
+      "sitePath": "another_site_internal_id",
+      "startsAt": "2024-01-16T13:00:00Z",
+      "endsAt": "2024-01-16T15:00:00Z",
+      "timeZone": "Europe/Madrid",
+      "power": 15.0,
+      "timeLeft": 7200,
+      "motive": null
     }
   ]
 }
