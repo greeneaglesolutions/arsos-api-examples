@@ -157,11 +157,11 @@ Response for the CSV above plus a third row, for `SITE003`, with the invalid mot
       "id": "schedule_id",
       "site": "SITE001",
       "sitePath": "site_internal_id",
-      "startsAt": "2024-01-15T09:00:00Z",
-      "endsAt": "2024-01-15T11:00:00Z",
-      "timeZone": "Europe/Madrid",
+      "startsAt": "2024/01/15 10:00",
+      "endsAt": "2024/01/15 12:00",
+      "timeZone": "GMT +01:00",
       "power": 25.5,
-      "timeLeft": 7200,
+      "timeLeft": 86400,
       "motive": 0
     },
     {
@@ -169,18 +169,18 @@ Response for the CSV above plus a third row, for `SITE003`, with the invalid mot
       "id": "another_schedule_id",
       "site": "SITE002",
       "sitePath": "another_site_internal_id",
-      "startsAt": "2024-01-16T13:00:00Z",
-      "endsAt": "2024-01-16T15:00:00Z",
-      "timeZone": "Europe/Madrid",
+      "startsAt": "2024/01/16 14:00",
+      "endsAt": "2024/01/16 16:00",
+      "timeZone": "GMT +01:00",
       "power": 15.0,
-      "timeLeft": 7200,
+      "timeLeft": 187200,
       "motive": null
     }
   ]
 }
 ```
 
-`motive` is `null` when the schedule has none. See `swagger-curtailments.yaml` for the full list of error codes.
+`startsAt` and `endsAt` are in the local time of the site (`yyyy/mm/dd hh:mm`), and `timeZone` is its UTC offset at `startsAt`. `timeLeft` is the number of seconds until `startsAt`. `motive` is `null` when the schedule has none. See `swagger-curtailments.yaml` for the full list of error codes.
 
 ### Schedule Retrieval Payload
 

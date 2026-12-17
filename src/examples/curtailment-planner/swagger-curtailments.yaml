@@ -170,9 +170,9 @@ paths:
                     id: "curt_abc123"
                     site: "PARK_MyPark"
                     sitePath: "PARK_MyPark"
-                    startsAt: "2026-03-25T07:00:00Z"
-                    endsAt: "2026-03-25T11:00:00Z"
-                    timeZone: "Europe/Madrid"
+                    startsAt: "2026/03/25 08:00"
+                    endsAt: "2026/03/25 12:00"
+                    timeZone: "GMT +01:00"
                     power: 5.0
                     timeLeft: 14400
                     motive: 0
@@ -241,12 +241,12 @@ paths:
                         sitePath: "PARK_MyPark"
                         siteLabel: "My Wind Park"
                         isActive: false
-                        timeZone: "Europe/Madrid"
-                        startsAt: "2026-03-25T08:00:00Z"
-                        endsAt: "2026-03-25T12:00:00Z"
+                        timeZone: "GMT +01:00"
+                        startsAt: "2026/03/25 08:00"
+                        endsAt: "2026/03/25 12:00"
                         power: 5.0
                         timeLeft: 14400
-                        lastModified: 1711324800
+                        lastModified: 3600
                         motive: 0
                   - sitePath: "PARK_AnotherPark"
                     siteLabel: "Another Solar Park"
@@ -258,12 +258,12 @@ paths:
                         sitePath: "PARK_AnotherPark"
                         siteLabel: "Another Solar Park"
                         isActive: false
-                        timeZone: "Europe/Madrid"
-                        startsAt: "2026-03-26T06:00:00Z"
-                        endsAt: "2026-03-26T10:00:00Z"
+                        timeZone: "GMT +01:00"
+                        startsAt: "2026/03/26 06:00"
+                        endsAt: "2026/03/26 10:00"
                         power: 3.5
                         timeLeft: 14400
-                        lastModified: 1711324800
+                        lastModified: 3600
                         motive: null
         "400":
           description: Invalid request
@@ -461,26 +461,26 @@ components:
           description: Whether the curtailment is currently active
         timeZone:
           type: string
-          description: Site timezone (IANA format)
-          example: "Europe/Madrid"
+          description: UTC offset of the site at startsAt
+          example: "GMT +01:00"
         startsAt:
           type: string
-          format: date-time
-          description: Start date/time (UTC)
+          description: Start date/time in the local time of the site (yyyy/MM/dd HH:mm)
+          example: "2026/03/25 08:00"
         endsAt:
           type: string
-          format: date-time
-          description: End date/time (UTC)
+          description: End date/time in the local time of the site (yyyy/MM/dd HH:mm)
+          example: "2026/03/25 12:00"
         power:
           type: number
           format: double
           description: Power limit in MW
         timeLeft:
           type: integer
-          description: Time remaining in seconds
+          description: Seconds until startsAt
         lastModified:
           type: integer
-          description: Last modification timestamp (epoch seconds)
+          description: Seconds since the last modification
         motive:
           type: integer
           format: int32
@@ -517,19 +517,23 @@ components:
           description: Resolved site path
         startsAt:
           type: string
-          format: date-time
+          description: Start date/time in the local time of the site (yyyy/MM/dd HH:mm)
+          example: "2026/03/25 08:00"
         endsAt:
           type: string
-          format: date-time
+          description: End date/time in the local time of the site (yyyy/MM/dd HH:mm)
+          example: "2026/03/25 12:00"
         timeZone:
           type: string
+          description: UTC offset of the site at startsAt
+          example: "GMT +01:00"
         power:
           type: number
           format: double
           description: Power in MW
         timeLeft:
           type: integer
-          description: Time remaining in seconds
+          description: Seconds until startsAt
         motive:
           type: integer
           format: int32
