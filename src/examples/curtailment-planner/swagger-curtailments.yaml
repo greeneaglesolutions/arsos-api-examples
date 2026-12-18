@@ -262,7 +262,7 @@ paths:
                         startsAt: "2026/03/26 06:00"
                         endsAt: "2026/03/26 10:00"
                         power: 3.5
-                        timeLeft: 14400
+                        timeLeft: 93600
                         lastModified: 3600
                         motive: null
         "400":
