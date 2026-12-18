@@ -111,17 +111,20 @@ paths:
 
         **CSV format:**
         - Delimiter: `;` (semicolon)
-        - Columns: `Site;StartsAt;EndsAt;PowerInMW`
+        - Columns: `Site;StartsAt;EndsAt;PowerInMW;Motive`
 
         **Date format:** `yyyy/MM/dd HH:mm` (local time — the site's timezone is applied automatically).
 
         **Decimal separator:** Both `.` and `,` are accepted for PowerInMW.
 
+        **Motive (optional):** whole number equal to or greater than 0 (`0` is a valid motive).
+        The column is matched by its header, `motive` (case-insensitive). Leave the cell empty, or omit the column, when there is no motive.
+
         **Example CSV content:**
         ```
-        Site;StartsAt;EndsAt;PowerInMW
-        PARK_MyPark;2026/03/25 08:00;2026/03/25 12:00;5.0
-        PARK_MyPark;2026/03/26 06:00;2026/03/26 10:00;3.5
+        Site;StartsAt;EndsAt;PowerInMW;Motive
+        PARK_MyPark;2026/03/25 08:00;2026/03/25 12:00;5.0;0
+        PARK_MyPark;2026/03/26 06:00;2026/03/26 10:00;3.5;
         ```
 
         **Error codes returned when a row fails validation:**
@@ -139,6 +142,7 @@ paths:
         | 8 | StartsAtEmpty | StartsAt column is empty |
         | 9 | EndsAtEmpty | EndsAt column is empty |
         | 10 | PowerEmpty | PowerInMW column is empty or not a valid number |
+        | 11 | MotiveInvalidFormat | Motive is not a whole number equal to or greater than 0 |
       operationId: uploadCurtailmentCsv
       requestBody:
         required: true
@@ -166,11 +170,12 @@ paths:
                     id: "curt_abc123"
                     site: "PARK_MyPark"
                     sitePath: "PARK_MyPark"
-                    startsAt: "2026-03-25T07:00:00Z"
-                    endsAt: "2026-03-25T11:00:00Z"
-                    timeZone: "Europe/Madrid"
+                    startsAt: "2026/03/25 08:00"
+                    endsAt: "2026/03/25 12:00"
+                    timeZone: "GMT +01:00"
                     power: 5.0
                     timeLeft: 14400
+                    motive: 0
                 errors:
                   - row: 2
                     site: "PARK_Unknown"
@@ -187,6 +192,9 @@ paths:
                   - row: 6
                     site: "PARK_MyPark"
                     errorCode: 10
+                  - row: 7
+                    site: "PARK_MyPark"
+                    errorCode: 11
         "400":
           description: Invalid CSV file or format errors
 
@@ -233,12 +241,13 @@ paths:
                         sitePath: "PARK_MyPark"
                         siteLabel: "My Wind Park"
                         isActive: false
-                        timeZone: "Europe/Madrid"
-                        startsAt: "2026-03-25T08:00:00Z"
-                        endsAt: "2026-03-25T12:00:00Z"
+                        timeZone: "GMT +01:00"
+                        startsAt: "2026/03/25 08:00"
+                        endsAt: "2026/03/25 12:00"
                         power: 5.0
                         timeLeft: 14400
-                        lastModified: 1711324800
+                        lastModified: 3600
+                        motive: 0
                   - sitePath: "PARK_AnotherPark"
                     siteLabel: "Another Solar Park"
                     paging:
@@ -249,12 +258,13 @@ paths:
                         sitePath: "PARK_AnotherPark"
                         siteLabel: "Another Solar Park"
                         isActive: false
-                        timeZone: "Europe/Madrid"
-                        startsAt: "2026-03-26T06:00:00Z"
-                        endsAt: "2026-03-26T10:00:00Z"
+                        timeZone: "GMT +01:00"
+                        startsAt: "2026/03/26 06:00"
+                        endsAt: "2026/03/26 10:00"
                         power: 3.5
-                        timeLeft: 14400
-                        lastModified: 1711324800
+                        timeLeft: 93600
+                        lastModified: 3600
+                        motive: null
         "400":
           description: Invalid request
 
@@ -451,26 +461,32 @@ components:
           description: Whether the curtailment is currently active
         timeZone:
           type: string
-          description: Site timezone (IANA format)
-          example: "Europe/Madrid"
+          description: UTC offset of the site at startsAt
+          example: "GMT +01:00"
         startsAt:
           type: string
-          format: date-time
-          description: Start date/time (UTC)
+          description: Start date/time in the local time of the site (yyyy/MM/dd HH:mm)
+          example: "2026/03/25 08:00"
         endsAt:
           type: string
-          format: date-time
-          description: End date/time (UTC)
+          description: End date/time in the local time of the site (yyyy/MM/dd HH:mm)
+          example: "2026/03/25 12:00"
         power:
           type: number
           format: double
           description: Power limit in MW
         timeLeft:
           type: integer
-          description: Time remaining in seconds
+          description: Seconds until startsAt
         lastModified:
           type: integer
-          description: Last modification timestamp (epoch seconds)
+          description: Seconds since the last modification
+        motive:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+          description: Motive of the curtailment, null when it has none
 
     UploadCurtailmentsResponse:
       type: object
@@ -501,19 +517,29 @@ components:
           description: Resolved site path
         startsAt:
           type: string
-          format: date-time
+          description: Start date/time in the local time of the site (yyyy/MM/dd HH:mm)
+          example: "2026/03/25 08:00"
         endsAt:
           type: string
-          format: date-time
+          description: End date/time in the local time of the site (yyyy/MM/dd HH:mm)
+          example: "2026/03/25 12:00"
         timeZone:
           type: string
+          description: UTC offset of the site at startsAt
+          example: "GMT +01:00"
         power:
           type: number
           format: double
           description: Power in MW
         timeLeft:
           type: integer
-          description: Time remaining in seconds
+          description: Seconds until startsAt
+        motive:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+          description: Motive of the curtailment, null when it has none
 
     UploadCurtailmentError:
       type: object
@@ -531,7 +557,8 @@ components:
             0=OK, 1=SiteNameDoesNotExist, 2=SiteNameDuplicated,
             3=StartsAtInvalidDateFormat, 4=EndsAtInvalidDateFormat,
             5=StartsAtGreaterThanEndsAt, 6=RatedPowerExceeds,
-            7=SiteNameEmpty, 8=StartsAtEmpty, 9=EndsAtEmpty, 10=PowerEmpty
+            7=SiteNameEmpty, 8=StartsAtEmpty, 9=EndsAtEmpty, 10=PowerEmpty,
+            11=MotiveInvalidFormat
 
     Paging:
       type: object

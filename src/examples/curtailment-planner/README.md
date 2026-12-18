@@ -48,13 +48,22 @@ All scripts expect a `config.json` file with the following structure:
 
 ## CSV Format for Curtailment Import
 
-The scripts expect a CSV file with the following columns:
+The scripts expect a CSV file separated by semicolons (`;`) with the following columns:
 
 ```csv
-site;startsAt (yyyy/mm/dd hh:mm);endAt (yyyy/mm/dd hh:mm);power (mw)
-SITE001,2024-01-15T10:00:00Z,2024-01-15T12:00:00Z,25.5,Maintenance
-SITE002,2024-01-16T14:00:00Z,2024-01-16T16:00:00Z,15.0,Grid stability
+site;startsAt (yyyy/mm/dd hh:mm);endAt (yyyy/mm/dd hh:mm);power (mw);motive
+SITE001;2024/01/15 10:00;2024/01/15 12:00;25.5;0
+SITE002;2024/01/16 14:00;2024/01/16 16:00;15.0;
 ```
+
+Dates are in the local time of the site.
+
+The `motive` column is optional:
+
+- The header must be `motive` (case-insensitive). A column with any other header is ignored.
+- The value must be a whole number equal to or greater than 0. `0` is a valid motive.
+- Leave the cell empty, or omit the column, when a schedule has no motive. Files with only the first four columns are still valid.
+- A row with any other value is rejected with error code `11` (`MotiveInvalidFormat`). The remaining rows are imported.
 
 ## Usage
 
@@ -131,23 +140,47 @@ SITE002,2024-01-16T14:00:00Z,2024-01-16T16:00:00Z,15.0,Grid stability
 
 ### Import Response Format
 
+Response for the CSV above plus a third row, for `SITE003`, with the invalid motive `REE`:
+
 ```json
 {
   "errors": [
-    "Error message for failed import"
+    {
+      "row": 3,
+      "site": "SITE003",
+      "errorCode": 11
+    }
   ],
   "schedules": [
     {
+      "row": 1,
       "id": "schedule_id",
-      "site_id": "SITE001",
-      "start_time": "2024-01-15T10:00:00Z",
-      "end_time": "2024-01-15T12:00:00Z",
-      "power_reduction": 25.5,
-      "reason": "Maintenance"
+      "site": "SITE001",
+      "sitePath": "site_internal_id",
+      "startsAt": "2024/01/15 10:00",
+      "endsAt": "2024/01/15 12:00",
+      "timeZone": "GMT +01:00",
+      "power": 25.5,
+      "timeLeft": 86400,
+      "motive": 0
+    },
+    {
+      "row": 2,
+      "id": "another_schedule_id",
+      "site": "SITE002",
+      "sitePath": "another_site_internal_id",
+      "startsAt": "2024/01/16 14:00",
+      "endsAt": "2024/01/16 16:00",
+      "timeZone": "GMT +01:00",
+      "power": 15.0,
+      "timeLeft": 187200,
+      "motive": null
     }
   ]
 }
 ```
+
+`startsAt` and `endsAt` are in the local time of the site (`yyyy/mm/dd hh:mm`), and `timeZone` is its UTC offset at `startsAt`. `timeLeft` is the number of seconds until `startsAt`. `motive` is `null` when the schedule has none. See `swagger-curtailments.yaml` for the full list of error codes.
 
 ### Schedule Retrieval Payload
 
